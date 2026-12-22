@@ -706,7 +706,7 @@ export function probeDocument(kind: ProbeKind) {
   const script = PLACEHOLDERS.reduce((s, p) => s.replace(p.token, `{{ ${p.parameter} }}`), probeScriptTemplate(kind));
   // SSM validates allowedPattern with RE2, which caps a repeat count at 1000: no counts here (the SendCommand parameter limit bounds the length)
   const SPECS: Record<string, unknown> = {
-    signals: { type: "String", description: "Use-signal patterns: name=regex entries joined by ;; (the advisor passes its current list; this default applies when a caller sends none).", default: DEFAULT_SIGNALS_STRING, allowedPattern: "^[^\\n]*$" },
+    signals: { type: "String", description: "Use-signal patterns: name=regex entries joined by ;; (the advisor passes its current list; this default applies when a caller sends none).", default: DEFAULT_SIGNALS_STRING, allowedPattern: "^[^'\\r\\n]*$" },
     install: { type: "String", description: "yes installs the pinned syft release into /usr/local/bin where it is missing (the one lasting write a probe makes); no leaves such a box alone. The advisor passes PROBE_SBOM_INSTALL.", default: "yes", allowedValues: ["yes", "no"] },
     images: kind === "sbom"
       ? { type: "String", description: "all scans every running image on the box; local only the images with no registry digest (built or loaded here), leaving the rest to the image scanner instance. The advisor passes local while a scanner is configured and answered this pass.", default: "all", allowedValues: ["all", "local"] }
