@@ -53,6 +53,11 @@ test("every probe kind has a document of its own that passes sh -n, embeds its h
     const counts = [...String(p.allowedPattern || "").matchAll(/\{(\d+)(?:,(\d+))?\}/g)].flatMap((m) => [m[1], m[2]].filter(Boolean).map(Number));
     assert.ok(counts.every((n) => n <= 1000), `${kind}: allowedPattern ${p.allowedPattern} has a repeat count RE2 refuses`);
   }
+  // The script pastes each parameter in as text, mostly inside single quotes: a value with a ' would close the quote and run as shell
+  for (const kind of pr.PROBE_KINDS) for (const [name, p] of Object.entries((pr.probeDocument(kind) as any).parameters) as [string, any][]) {
+    if (p.allowedValues) assert.ok(p.allowedValues.every((v: string) => !v.includes("'")), `${kind}: ${name} offers a value with a quote`);
+    else assert.ok(p.allowedPattern && !new RegExp(p.allowedPattern).test("a'b"), `${kind}: ${name} must refuse a single quote`);
+  }
 });
 
 test("probeKindOf reads the kind from the JSON or the probe id; the old combined probe is 'all'", () => {
